@@ -6,6 +6,7 @@ const router = express.Router();
 router.post("/", async (req, res) => {
   try {
     const { question, history } = req.body;
+    console.log(question);
     const response = await queryRAG(question, history);
     res.status(200).json({
       responses: {

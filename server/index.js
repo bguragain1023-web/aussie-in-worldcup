@@ -15,12 +15,6 @@ const port = process.env.PORT || 8000;
 app.use(cors());
 app.use(express.json());
 
-//Debug code:: need to remove
-
-fetch("https://api.openai.com")
-  .then((r) => console.log("OpenAI reachable:", r.status))
-  .catch((e) => console.error("OpenAI NOT reachable:", e.message));
-
 //routes
 
 app.use("/api/admin", adminRoutes);

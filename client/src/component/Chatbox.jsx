@@ -47,7 +47,12 @@ export const Chatbox = () => {
 
         {loading && (
           <div className="message assistant">
-            <p>Searching Socceroos Database...</p>
+            <p>
+              Analyzing{" "}
+              <div class="spinner-border spinner-border-sm " role="status">
+                <span class="visually-hidden">Loading...</span>
+              </div>{" "}
+            </p>
           </div>
         )}
       </div>
