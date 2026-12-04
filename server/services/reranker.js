@@ -19,7 +19,8 @@ export const rerank = async (question, chunks) => {
         ],
       });
 
-      const score = parseInt(response.content[0].text.trim());
+      const textBlock = response.content.find((block) => block.type === "text");
+      const score = parseInt(textBlock?.text.trim(), 10) || 0;
       scored.push({ ...chunk, rerankScore: score });
     }
 
