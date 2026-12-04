@@ -16,7 +16,7 @@ router.post("/", async (req, res) => {
     });
   } catch (error) {
     res.status(500).json({
-      message: "something went worng",
+      message: "something went wrong",
       error: error.message,
     });
   }

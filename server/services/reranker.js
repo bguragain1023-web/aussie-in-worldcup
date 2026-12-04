@@ -9,8 +9,8 @@ export const rerank = async (question, chunks) => {
     const scored = [];
     for (const chunk of chunks) {
       const response = await anthropic.messages.create({
-        model: "claude-sonnet-4-5",
-        max_tokens: 10,
+        model: "claude-sonnet-5-5",
+        max_tokens: 1000,
         messages: [
           {
             role: "user",
