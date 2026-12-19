@@ -2,14 +2,13 @@ import mongoose from "mongoose";
 
 const userSchema = new mongoose.Schema(
   {
-    username: {
+    email: {
       type: String,
       required: true,
       unique: true,
       lowercase: true,
       trim: true,
-      minlength: 3,
-      maxlength: 32,
+      match: [/^\S+@\S+\.\S+$/, "Invalid email"],
     },
     passwordHash: {
       type: String,
