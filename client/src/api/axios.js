@@ -4,6 +4,11 @@ const API = axios.create({
   baseURL: import.meta.env.VITE_API_URL || "http://localhost:8000/api",
 });
 
+export const loginAPI = async (email, password) => {
+  const response = await API.post("/admin/login", { email, password });
+  return response.data;
+};
+
 export const queryAPI = async (question, history) => {
   const response = await API.post("/query", { question, history });
   return response.data;
