@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { getDocuments, uploadDocs, deleteDocs } from "../api/axios";
 
-export const Adminpage = ({ onLogout, password, isDemo }) => {
+export const Adminpage = ({ onLogout, isDemo }) => {
   console.log("onLogout received:", typeof onLogout);
   const [form, setForm] = useState({ title: "", type: "", content: "" });
   const [allDocs, setAllDocs] = useState([]);
@@ -9,15 +9,17 @@ export const Adminpage = ({ onLogout, password, isDemo }) => {
   const [message, setMessage] = useState("");
 
   useEffect(() => {
-    if (password || isDemo) fetchDocs();
-  }, [password, isDemo]);
+    fetchDocs();
+  }, []);
 
   const fetchDocs = async () => {
     try {
-      const data = await getDocuments(password);
+      const data = await getDocuments();
 
       setAllDocs(data.documents);
     } catch (error) {
+      // token missing or expired -> back to the login screen
+      if (error.response?.status === 401) return onLogout();
       console.error("Error Fetching Docs", error);
     }
   };
@@ -36,7 +38,7 @@ export const Adminpage = ({ onLogout, password, isDemo }) => {
     setLoading(true);
 
     try {
-      await uploadDocs(form.title, form.type, form.content, password);
+      await uploadDocs(form.title, form.type, form.content);
       setMessage("Documents successfully uploaded");
       setForm({ title: "", type: "", content: "" });
       fetchDocs();
@@ -53,7 +55,7 @@ export const Adminpage = ({ onLogout, password, isDemo }) => {
 
   const handleOnDelete = async (id) => {
     try {
-      await deleteDocs(id, password);
+      await deleteDocs(id);
       fetchDocs();
     } catch (error) {
       if (error.response?.status === 403) {

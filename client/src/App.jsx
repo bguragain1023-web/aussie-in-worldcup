@@ -5,26 +5,42 @@ import { Footer } from "./component/Footer";
 import { Hero } from "./component/Hero";
 import { Navbar } from "./component/Navbar";
 import { PasswordModal } from "./component/PasswordModal";
-import { getDocuments } from "./api/axios";
+import { loginAPI } from "./api/axios";
+
+const getSavedRole = () => {
+  try {
+    const user = JSON.parse(localStorage.getItem("user"));
+    return localStorage.getItem("token") && user?.role ? user.role : "";
+  } catch {
+    return "";
+  }
+};
 
 function App() {
   const [showModal, setShowModal] = useState(false);
-  const [password, setPassword] = useState("");
   const [authError, setAuthError] = useState("");
-  const [role, setRole] = useState("");
+  const [role, setRole] = useState(getSavedRole);
 
-  const handleOnPasswordSubmit = async (password) => {
+  const handleLogin = async (email, password) => {
     try {
-      const response = await getDocuments(password);
-      setRole(response.role);
-      setPassword(password);
+      const data = await loginAPI(email, password);
+      localStorage.setItem("token", data.token);
+      localStorage.setItem("user", JSON.stringify(data.user));
+      setRole(data.user.role);
       setShowModal(false);
       setAuthError("");
     } catch (error) {
-      if (error.response?.status === 401) {
-        setAuthError("Wrong Password!! Try again ");
-      }
+      setAuthError(
+        error.response?.data?.message || "Login failed, please try again",
+      );
     }
+  };
+
+  const handleLogout = () => {
+    localStorage.removeItem("token");
+    localStorage.removeItem("user");
+    setRole("");
+    setShowModal(false);
   };
 
   return (
@@ -33,22 +49,14 @@ function App() {
         <Navbar onAdminClick={() => setShowModal(true)} />
         {showModal && (
           <PasswordModal
-            onSuccess={handleOnPasswordSubmit}
+            onSuccess={handleLogin}
             onClose={() => setShowModal(false)}
             onError={authError}
           />
         )}
 
         {role ? (
-          <Adminpage
-            onLogout={() => {
-              setRole("");
-              setShowModal(false);
-              setPassword("");
-            }}
-            password={password}
-            isDemo={role === "demo"}
-          />
+          <Adminpage onLogout={handleLogout} isDemo={role === "demo"} />
         ) : (
           <Hero />
         )}
