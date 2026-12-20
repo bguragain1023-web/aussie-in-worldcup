@@ -32,7 +32,8 @@ This means the chatbot only answers from the Socceroos content that has been ing
 - 🔍 Semantic vector search via LanceDB
 - 📄 Document ingestion with paragraph-based sliding window chunking
 - 🗄️ MongoDB for document metadata storage
-- 🔐 Password-protected admin panel for uploading and deleting documents
+- 🔐 Secure admin login with JWT and bcrypt-hashed passwords
+- 👥 Role-based access — admin (full access) and demo (read-only)
 - 🗑️ Synced deletion — removing a document clears it from both MongoDB and LanceDB
 - 📱 Responsive design for mobile and desktop
 - ✍️ Markdown rendering for AI responses
@@ -55,6 +56,7 @@ This means the chatbot only answers from the Socceroos content that has been ing
 - LanceDB (local vector database)
 - OpenAI Embeddings (`text-embedding-3-small`)
 - Anthropic Claude API (generation + reranking)
+- JWT (`jsonwebtoken`) + `bcrypt` for authentication
 
 ### Deployment
 
@@ -100,13 +102,17 @@ Create a `.env` file in the root of your backend:
 
 ```env
 PORT=8000
-MONGODB_URI=your_mongodb_connection_string
+MONGO_URI=your_mongodb_connection_string
 OPENAI_API_KEY=your_openai_api_key
 ANTHROPIC_API_KEY=your_anthropic_api_key
+JWT_SECRET=a_long_random_string
 ADMIN_PASSWORD=your_admin_password
 TOP_K=20
 MIN_SIMILARITY=0.20
 ```
+
+- `JWT_SECRET` — signs login tokens. Generate one with `openssl rand -hex 32`.
+- `ADMIN_PASSWORD` — used only by the seed script to create the admin user.
 
 ---
 
@@ -114,7 +120,7 @@ MIN_SIMILARITY=0.20
 
 ### Prerequisites
 
-- Node.js v18+
+- Node.js v20.6+ (for `--env-file`)
 - MongoDB (local or Atlas)
 - OpenAI API key
 - Anthropic API key
@@ -124,7 +130,8 @@ MIN_SIMILARITY=0.20
 ```bash
 cd server
 yarn install
-node --env-file=.env index.js
+yarn seed   # creates the admin and demo users
+yarn dev
 ```
 
 Server runs on `http://localhost:8000`
@@ -145,7 +152,20 @@ Frontend runs on `http://localhost:5173`
 
 The admin panel allows you to upload and manage documents that power the chatbot.
 
-**Access:** Click the **Admin** button in the navbar and enter your admin password.
+**Access:** Click the **Admin** button in the navbar and log in with your email and password. The login returns a JWT, which is stored in the browser and sent with every admin request.
+
+**Users:** There is no sign-up page. Run `yarn seed` in `server/` to create (or update) the two users:
+
+| User | Email | Password | Access |
+| --- | --- | --- | --- |
+| Admin | `admin@worldcup.com` | `ADMIN_PASSWORD` from `.env` | Full access |
+| Demo | `demo@worldcup.com` | `demo123` | Read-only |
+
+To seed the production database, run the seed with the production connection string:
+
+```bash
+MONGO_URI="<production connection string>" ADMIN_PASSWORD="<live admin password>" yarn seed
+```
 
 **Upload a document:**
 
@@ -157,7 +177,9 @@ The admin panel allows you to upload and manage documents that power the chatbot
 - Click the delete button next to any document
 - This removes it from both MongoDB and LanceDB simultaneously
 
-## **Demo access:** Click **Admin**, enter password `worldcup2026` to explore the dashboard in read-only mode.
+**Demo access:** Click **Admin** and log in with `demo@worldcup.com` / `demo123` to explore the dashboard in read-only mode.
+
+---
 
 ## 📁 Project Structure
 
@@ -170,9 +192,11 @@ The admin panel allows you to upload and manage documents that power the chatbot
 │
 ├── server/                  # Express backend
 │   ├── models/              # Mongoose schemas
-│   ├── routes/              # API routes
+│   ├── routes/              # API routes (incl. login)
 │   ├── services/            # RAG pipeline, vector store
-│   ├── middleware/          # Admin auth
+│   ├── middleware/          # JWT auth + admin role check
+│   ├── scripts/             # seedUsers.js — creates admin and demo users
+│   ├── utils/               # jwt.js — sign and verify tokens
 │   └── index.js             # Entry point
 ```
 
