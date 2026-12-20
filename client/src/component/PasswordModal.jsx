@@ -33,7 +33,7 @@ export const PasswordModal = ({ onSuccess, onClose, onError }) => {
             onChange={(e) => setPassword(e.target.value)}
             onKeyDown={(e) => e.key === "Enter" && handleSubmit()}
           />
-          <span>Demo login = demo@worldcup.com / worldcup2026 </span>
+          <span>Demo login = demo@worldcup.com / demo123 </span>
 
           {onError && <p className="modal-error">{onError}</p>}
         </div>

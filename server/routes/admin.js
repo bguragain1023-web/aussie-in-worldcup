@@ -1,6 +1,6 @@
 import express from "express";
 import Document from "../models/documents.js";
-import { adminAuth } from "../middleware/adminAuth.js";
+import { adminAuth, requireAdmin } from "../middleware/adminAuth.js";
 import { ingestDocument } from "../services/rag.js";
 import { deleteChunksByDocumentId } from "../services/vectorStore.js";
 import bcrypt from "bcrypt";
@@ -30,7 +30,6 @@ router.post("/login", async (req, res) => {
       email: email.toLowerCase().trim(),
     }).select("+passwordHash");
 
-    // same message for wrong email or wrong password, so attackers can't tell which emails exist
     const isMatch = user && (await bcrypt.compare(password, user.passwordHash));
     if (!isMatch) {
       return res.status(401).json({
@@ -60,16 +59,10 @@ router.post("/login", async (req, res) => {
   }
 });
 
-router.post("/upload", adminAuth, async (req, res) => {
+router.post("/upload", adminAuth, requireAdmin, async (req, res) => {
   try {
     const { title, type, content } = req.body;
 
-    if (req.role === "demo") {
-      return res.status(403).json({
-        message:
-          "Demo user cannot perform this operation, try again with admin password",
-      });
-    }
     const doc = await Document.create({
       title,
       type,
@@ -110,16 +103,10 @@ router.get("/documents", adminAuth, async (req, res) => {
   }
 });
 
-router.delete("/documents/:id", adminAuth, async (req, res) => {
+router.delete("/documents/:id", adminAuth, requireAdmin, async (req, res) => {
   try {
     const { id } = req.params;
 
-    if (req.role === "demo") {
-      return res.status(403).json({
-        message:
-          "Demo user cannot perform this operation, try again with admin password",
-      });
-    }
     await Document.findByIdAndDelete(id);
 
     const cleanId = String(id).trim();
