@@ -10,12 +10,12 @@ export const PasswordModal = ({ onSuccess, onClose, onError }) => {
   };
 
   return (
-    <div className="modal-overlay   ">
-      <h5>Admin Access</h5>
-      <div className="modal-box">
-        <p className="modal-sub">Login to continue :</p>
+    <div className="modal-overlay" onClick={onClose}>
+      <div className="modal-box" onClick={(e) => e.stopPropagation()}>
+        <h5 className="modal-title">Please login</h5>
+        <p className="modal-sub">Login to continue</p>
 
-        <div className="input-error">
+        <div className="modal-fields">
           <input
             type="email"
             className="modal-input"
@@ -33,7 +33,9 @@ export const PasswordModal = ({ onSuccess, onClose, onError }) => {
             onChange={(e) => setPassword(e.target.value)}
             onKeyDown={(e) => e.key === "Enter" && handleSubmit()}
           />
-          <span>Demo login = demo@worldcup.com / demo123 </span>
+          <span className="modal-hint">
+            Demo login = demo@worldcup.com / demo123
+          </span>
 
           {onError && <p className="modal-error">{onError}</p>}
         </div>
